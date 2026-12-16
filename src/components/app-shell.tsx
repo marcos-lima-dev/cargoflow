@@ -51,7 +51,7 @@ function Sidebar({ active }: { active: AppShellProps["active"] }) {
         </Link>
 
         <Link
-          href="/servicos/novo"
+          href="/servicos"
           title="Serviços"
           aria-current={active === "services" ? "page" : undefined}
           className={`${linkBase} ${active === "services" ? activeLink : inactiveLink}`}
