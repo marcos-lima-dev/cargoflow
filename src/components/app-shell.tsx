@@ -8,66 +8,82 @@ type AppShellProps = {
 
 function Brand() {
   return (
-    <div className="brand">
-      <div className="brand-mark">C</div>
-      <div>
-        <strong>CargoFlow</strong>
-        <span>GESTÃO DE TRANSPORTE</span>
+    <div className="flex items-center gap-3 border-b border-white/10 px-5 py-6 max-md:justify-center max-md:px-2">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#f28b32] text-xl font-extrabold text-white shadow-lg shadow-black/10">
+        C
+      </div>
+      <div className="min-w-0 max-md:hidden">
+        <strong className="block text-lg font-bold tracking-tight text-white">
+          CargoFlow
+        </strong>
+        <span className="block text-[9px] font-semibold tracking-[1.5px] text-slate-400">
+          GESTÃO DE TRANSPORTE
+        </span>
       </div>
     </div>
   );
 }
 
 function Sidebar({ active }: { active: AppShellProps["active"] }) {
+  const linkBase =
+    "flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors max-md:justify-center max-md:px-0";
+
+  const inactiveLink = "text-slate-300 hover:bg-white/10 hover:text-white";
+  const activeLink = "bg-[#f28b32] text-white shadow-md shadow-black/10";
+
   return (
-    <aside className="sidebar">
+    <aside className="fixed inset-y-0 left-0 z-30 flex w-64 flex-col bg-[#14263f] text-white max-md:w-16">
       <Brand />
 
-      <div className="sidebar-section-label">MENU PRINCIPAL</div>
+      <div className="px-5 pt-7 text-[9px] font-bold tracking-[1.5px] text-slate-500 max-md:hidden">
+        MENU PRINCIPAL
+      </div>
 
-      <nav className="sidebar-nav" aria-label="Menu principal">
+      <nav className="flex flex-1 flex-col gap-2 px-4 pt-4 max-md:px-2" aria-label="Menu principal">
         <Link
           href="/"
-          className={`nav-item ${active === "overview" ? "active" : ""}`}
+          title="Visão geral"
+          aria-current={active === "overview" ? "page" : undefined}
+          className={`${linkBase} ${active === "overview" ? activeLink : inactiveLink}`}
         >
-          <span className="nav-icon">▦</span>
-          <span>Visão geral</span>
+          <span className="text-lg" aria-hidden="true">▦</span>
+          <span className="max-md:hidden">Visão geral</span>
         </Link>
 
         <Link
           href="/servicos/novo"
-          className={`nav-item ${active === "services" ? "active" : ""}`}
+          title="Serviços"
+          aria-current={active === "services" ? "page" : undefined}
+          className={`${linkBase} ${active === "services" ? activeLink : inactiveLink}`}
         >
-          <span className="nav-icon">▤</span>
-          <span>Serviços</span>
+          <span className="text-lg" aria-hidden="true">▤</span>
+          <span className="max-md:hidden">Serviços</span>
         </Link>
 
-        <div className="nav-item">
-          <span className="nav-icon">♧</span>
-          <span>Clientes</span>
+        <div className={`${linkBase} cursor-not-allowed text-slate-500`} title="Clientes — em desenvolvimento">
+          <span className="text-lg" aria-hidden="true">♧</span>
+          <span className="max-md:hidden">Clientes</span>
         </div>
 
-        <div className="nav-item">
-          <span className="nav-icon">▱</span>
-          <span>Frota</span>
+        <div className={`${linkBase} cursor-not-allowed text-slate-500`} title="Frota — em desenvolvimento">
+          <span className="text-lg" aria-hidden="true">▱</span>
+          <span className="max-md:hidden">Frota</span>
         </div>
 
-        <div className="nav-item">
-          <span className="nav-icon">◉</span>
-          <span>Ocorrências</span>
-          <span className="nav-dot" />
+        <div className={`${linkBase} cursor-not-allowed text-slate-500`} title="Ocorrências — em desenvolvimento">
+          <span className="text-lg" aria-hidden="true">◉</span>
+          <span className="max-md:hidden">Ocorrências</span>
         </div>
       </nav>
 
-      <div className="sidebar-bottom">
-        <div className="sidebar-status">
-          <span className="status-pulse" />
-          <div>
-            <strong>Ambiente de demonstração</strong>
-            <span>Dados ilustrativos</span>
-          </div>
+      <div className="border-t border-white/10 p-5 max-md:hidden">
+        <div className="flex items-center gap-2 text-xs text-slate-300">
+          <span className="size-2 rounded-full bg-emerald-400" />
+          <span>Banco de dados conectado</span>
         </div>
-        <div className="sidebar-footer">CargoFlow · Versão inicial</div>
+        <div className="mt-4 text-[10px] text-slate-500">
+          CargoFlow · Versão inicial
+        </div>
       </div>
     </aside>
   );
@@ -75,9 +91,11 @@ function Sidebar({ active }: { active: AppShellProps["active"] }) {
 
 export function AppShell({ children, active }: AppShellProps) {
   return (
-    <div className="app-shell">
+    <div className="min-h-screen bg-[#f5f7fa]">
       <Sidebar active={active} />
-      <div className="main-content">{children}</div>
+      <div className="ml-64 min-h-screen min-w-0 max-md:ml-16">
+        {children}
+      </div>
     </div>
   );
 }
