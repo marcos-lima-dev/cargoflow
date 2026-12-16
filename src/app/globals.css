@@ -551,14 +551,43 @@ body {
   color: #32966c;
 }
 
-.status-badge.attention {
+.status-badge.planned {
+  background: #edf1f8;
+  color: #617b9f;
+}
+
+.status-badge.requested,
+.status-badge.registered {
+  background: #f0f2f6;
+  color: #68788d;
+}
+
+.status-badge.cancelled {
   background: #fff0ed;
   color: #cf6454;
 }
 
-.status-badge.planned {
-  background: #edf1f8;
-  color: #617b9f;
+.service-situation {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.attention-flag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #fff0ed;
+  color: #cf6454;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.route-extra {
+  color: #a0aaba;
+  font-size: 9px;
 }
 
 .dashboard-footer {

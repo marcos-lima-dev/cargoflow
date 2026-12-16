@@ -1,41 +1,13 @@
-const services = [
-  {
-    id: "CF-2026-001",
-    client: "Transportadora Horizonte",
-    origin: "Duque de Caxias, RJ",
-    destination: "Belo Horizonte, MG",
-    date: "16 dez, 08:30",
-    status: "Em execução",
-    type: "executing",
-  },
-  {
-    id: "CF-2026-002",
-    client: "Comercial São Lucas",
-    origin: "Rio de Janeiro, RJ",
-    destination: "São Paulo, SP",
-    date: "16 dez, 07:15",
-    status: "Concluído",
-    type: "completed",
-  },
-  {
-    id: "CF-2026-003",
-    client: "Distribuidora Central",
-    origin: "Nova Iguaçu, RJ",
-    destination: "Petrópolis, RJ",
-    date: "16 dez, 10:00",
-    status: "Atenção",
-    type: "attention",
-  },
-  {
-    id: "CF-2026-004",
-    client: "Grupo Vale Verde",
-    origin: "Niterói, RJ",
-    destination: "Campinas, SP",
-    date: "17 dez, 06:00",
-    status: "Planejado",
-    type: "planned",
-  },
-];
+import { services, type ServiceStatus } from "@/domain/services";
+
+const statusLabels: Record<ServiceStatus, string> = {
+  requested: "Solicitado",
+  registered: "Registrado",
+  planned: "Planejado",
+  executing: "Em execução",
+  completed: "Concluído",
+  cancelled: "Cancelado",
+};
 
 const metrics = [
   {
@@ -220,7 +192,12 @@ function Dashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {services.map((service) => (
+                  {services.map((service) => {
+                    const orderedStops = [...service.stops].sort(
+                      (a, b) => a.sequence - b.sequence,
+                    );
+
+                    return (
                     <tr key={service.id}>
                       <td>
                         <strong className="service-id">{service.id}</strong>
@@ -228,19 +205,49 @@ function Dashboard() {
                       <td className="client-name">{service.client}</td>
                       <td>
                         <div className="route-cell">
-                          <span>{service.origin}</span>
+                          <span>
+                            {orderedStops[0]?.address ?? "Não informado"}
+                          </span>
                           <span className="route-arrow">↓</span>
-                          <span>{service.destination}</span>
+                          <span>
+                            {orderedStops[orderedStops.length - 1]?.address ??
+                              "Não informado"}
+                          </span>
+                          {orderedStops.length > 2 && (
+                            <span className="route-extra">
+                              + {orderedStops.length - 2} paradas intermediárias
+                            </span>
+                          )}
                         </div>
                       </td>
-                      <td className="date-cell">{service.date}</td>
+                      <td className="date-cell">
+                        {orderedStops[0]?.scheduledAt
+                          ? new Intl.DateTimeFormat("pt-BR", {
+                              day: "2-digit",
+                              month: "short",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            }).format(new Date(orderedStops[0].scheduledAt))
+                          : "—"}
+                      </td>
                       <td>
-                        <StatusBadge type={service.type}>
-                          {service.status}
-                        </StatusBadge>
+                        <div className="service-situation">
+                          <StatusBadge type={service.status}>
+                            {statusLabels[service.status]}
+                          </StatusBadge>
+                          {service.needsAttention && (
+                            <span
+                              className="attention-flag"
+                              title={service.attentionReason}
+                            >
+                              Atenção
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
