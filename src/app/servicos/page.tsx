@@ -262,9 +262,12 @@ async function ServicesContent({
                       return (
                         <tr key={service.id} className="transition-colors hover:bg-slate-50/80">
                           <td className="px-5 py-4">
-                            <strong className="font-mono text-xs font-semibold text-slate-600">
+                            <Link
+                              href={`/servicos/${service.id}`}
+                              className="font-mono text-xs font-semibold text-[#d96f20] transition-colors hover:text-[#a94f12] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e47b26]"
+                            >
                               {service.id}
-                            </strong>
+                            </Link>
                           </td>
                           <td className="px-5 py-4">
                             <span className="text-sm font-semibold text-slate-800">
