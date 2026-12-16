@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { prisma } from "@/lib/prisma";
 import type { ServiceStatus } from "@/domain/services";
+import { allowedStatusTransitions } from "@/domain/service-status";
+import { StatusUpdateForm } from "@/components/services/status-update-form";
 
 const statusLabels: Record<ServiceStatus, string> = {
   requested: "Solicitado",
@@ -122,6 +124,14 @@ async function ServiceDetailsContent({
               >
                 {statusLabels[service.status]}
               </span>
+            </div>
+
+            <div className="mt-5 border-t border-slate-100 pt-5">
+              <StatusUpdateForm
+                serviceId={service.id}
+                currentStatus={service.status}
+                availableStatuses={allowedStatusTransitions[service.status]}
+              />
             </div>
 
             {service.needsAttention && (
