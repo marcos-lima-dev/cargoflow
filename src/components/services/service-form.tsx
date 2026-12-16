@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { createService } from "@/app/servicos/novo/actions";
 
 type StopType = "pickup" | "delivery" | "other";
 
@@ -44,6 +45,13 @@ export function ServiceForm() {
   const [notes, setNotes] = useState("");
   const [stops, setStops] = useState<StopDraft[]>(initialStops);
   const [feedback, setFeedback] = useState("");
+  const [feedbackType, setFeedbackType] = useState<"success" | "error" | "">("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  function clearFeedback() {
+    setFeedback("");
+    setFeedbackType("");
+  }
 
   function updateStop(
     key: string,
@@ -80,11 +88,40 @@ export function ServiceForm() {
     setFeedback("");
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setFeedback(
-      "Validação concluída! Os dados estão preenchidos, mas ainda não foram salvos. A persistência será integrada em uma próxima etapa.",
-    );
+
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    clearFeedback();
+
+    try {
+      const result = await createService({
+        client,
+        notes,
+        stops: stops.map((stop) => ({
+          type: stop.type,
+          description: stop.description,
+          address: stop.address,
+          scheduledAt: stop.scheduledAt,
+        })),
+      });
+
+      setFeedback(result.message);
+      setFeedbackType(result.success ? "success" : "error");
+
+      if (result.success) {
+        setClient("");
+        setNotes("");
+        setStops(initialStops);
+      }
+    } catch {
+      setFeedback("Não foi possível salvar o serviço. Tente novamente.");
+      setFeedbackType("error");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -276,18 +313,25 @@ export function ServiceForm() {
         <button
           className="inline-flex min-h-[43px] items-center justify-center gap-4 rounded-lg border-0 bg-[var(--navy)] px-5 text-[11px] font-bold text-white transition hover:bg-[var(--navy-light)]"
           type="submit"
+          disabled={isSubmitting}
         >
-          Validar informações
+          {isSubmitting ? "Salvando..." : "Salvar serviço"}
           <span className="text-lg text-[var(--orange)]">→</span>
         </button>
       </div>
 
       {feedback && (
         <div
-          className="mb-5 rounded-lg border border-[#cfe9da] bg-[#f1faf5] px-4 py-4 text-[#286b4c]"
-          role="status"
+          className={`mb-5 rounded-lg border px-4 py-4 ${
+            feedbackType === "success"
+              ? "border-[#cfe9da] bg-[#f1faf5] text-[#286b4c]"
+              : "border-[#f0d0ca] bg-[#fff5f3] text-[#a84438]"
+          }`}
+          role={feedbackType === "error" ? "alert" : "status"}
         >
-          <strong className="text-xs">Verificação concluída</strong>
+          <strong className="text-xs">
+            {feedbackType === "success" ? "Cadastro concluído" : "Não foi possível salvar"}
+          </strong>
           <p className="mt-1.5 text-[11px] leading-relaxed">{feedback}</p>
         </div>
       )}
