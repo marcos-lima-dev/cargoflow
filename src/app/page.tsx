@@ -1,4 +1,5 @@
 import { services, type ServiceStatus } from "@/domain/services";
+import { AppShell } from "@/components/app-shell";
 
 const statusLabels: Record<ServiceStatus, string> = {
   requested: "Solicitado",
@@ -40,74 +41,14 @@ const metrics = [
   },
 ];
 
-function Brand() {
-  return (
-    <div className="brand">
-      <div className="brand-mark">C</div>
-      <div>
-        <strong>CargoFlow</strong>
-        <span>GESTÃO DE TRANSPORTE</span>
-      </div>
-    </div>
-  );
-}
-
-function Sidebar() {
-  return (
-    <aside className="sidebar">
-      <Brand />
-
-      <div className="sidebar-section-label">MENU PRINCIPAL</div>
-
-      <nav className="sidebar-nav" aria-label="Menu principal">
-        <div className="nav-item active">
-          <span className="nav-icon">▦</span>
-          <span>Visão geral</span>
-        </div>
-        <div className="nav-item">
-          <span className="nav-icon">▤</span>
-          <span>Serviços</span>
-          <span className="nav-count">128</span>
-        </div>
-        <div className="nav-item">
-          <span className="nav-icon">♧</span>
-          <span>Clientes</span>
-        </div>
-        <div className="nav-item">
-          <span className="nav-icon">▱</span>
-          <span>Frota</span>
-        </div>
-        <div className="nav-item">
-          <span className="nav-icon">◉</span>
-          <span>Ocorrências</span>
-          <span className="nav-dot" />
-        </div>
-      </nav>
-
-      <div className="sidebar-bottom">
-        <div className="sidebar-status">
-          <span className="status-pulse" />
-          <div>
-            <strong>Ambiente de demonstração</strong>
-            <span>Dados ilustrativos</span>
-          </div>
-        </div>
-        <div className="sidebar-footer">CargoFlow · Versão inicial</div>
-      </div>
-    </aside>
-  );
-}
-
 function StatusBadge({ type, children }: { type: string; children: string }) {
   return <span className={`status-badge ${type}`}>{children}</span>;
 }
 
 function Dashboard() {
   return (
-    <div className="app-shell">
-      <Sidebar />
-
-      <main className="main-content" id="visao-geral">
+    <AppShell active="overview">
+      <main id="visao-geral">
         <header className="topbar">
           <div className="breadcrumb">
             <span>Início</span>
@@ -261,7 +202,7 @@ function Dashboard() {
           </footer>
         </div>
       </main>
-    </div>
+    </AppShell>
   );
 }
 

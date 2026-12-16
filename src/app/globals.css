@@ -718,3 +718,17 @@ body {
     flex-direction: column;
   }
 }
+
+/* Navegação */
+.nav-item {
+  text-decoration: none;
+}
+
+.breadcrumb a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: var(--orange);
+}
