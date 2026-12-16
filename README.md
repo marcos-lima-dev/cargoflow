@@ -71,26 +71,44 @@ operacional interno da transportadora.
 
 ## 🔄 Fluxo operacional
 
-Representação inicial do ciclo de vida de um serviço:
+O fluxo principal de um serviço de transporte contempla:
 
 ```text
-   SOLICITADO
-       |
-       v
-   REGISTRADO
-       |
-       v
-    PLANEJADO
-       |
-       v
-   EM EXECUÇÃO
-       |
-       v
-   CONCLUÍDO
+SOLICITADO
+    ↓
+REGISTRADO
+    ↓
+PLANEJADO
+    ↓
+EM EXECUÇÃO
+    ↓
+CONCLUÍDO
 ```
 
-O fluxo poderá contemplar situações excepcionais,
-como cancelamentos, atrasos e ocorrências operacionais.
+O cancelamento é tratado como uma situação excepcional do ciclo operacional.
+
+A necessidade de atenção é independente do status. Um serviço pode estar em execução e, ao mesmo tempo, precisar de atenção.
+
+## 🛣️ Organização dos serviços e paradas
+
+Um serviço pode ter uma operação simples, com origem e destino, ou uma operação com várias paradas intermediárias.
+
+Cada parada possui uma posição definida na sequência operacional e pode representar uma coleta, uma entrega ou outra atividade.
+
+Informações previstas para cada parada:
+
+- Identificador único.
+- Ordem na sequência do serviço.
+- Tipo de atividade.
+- Descrição.
+- Endereço.
+- Data e horário planejados.
+- Data e horário efetivos da execução, quando registrados.
+- Observações opcionais.
+
+O planejamento e a execução são informações distintas: registrar uma previsão não significa que a atividade já foi realizada.
+
+A primeira interface mantém a operação simples, sem impedir a evolução para serviços com múltiplas paradas.
 
 ## 🧭 Diretrizes do projeto
 
@@ -109,28 +127,55 @@ Alguns princípios orientarão o desenvolvimento:
 
 ## 🗺️ Roadmap
 
-- [x] Definição da missão do projeto
-- [x] Criação do repositório
-- [ ] Definição do escopo funcional inicial
-- [ ] Definição da arquitetura e tecnologias
-- [ ] Preparação do ambiente de desenvolvimento
-- [ ] Construção da primeira versão
-- [ ] Validação das funcionalidades
-- [ ] Evolução da aplicação
+### Etapas concluídas
+
+- [x] Definição da missão e dos objetivos do CargoFlow.
+- [x] Criação do repositório e identidade inicial do projeto.
+- [x] Definição do escopo funcional inicial.
+- [x] Escolha da stack tecnológica.
+- [x] Preparação inicial do ambiente de desenvolvimento.
+- [x] Construção do painel operacional inicial.
+- [x] Criação do modelo de domínio dos serviços.
+- [x] Estruturação de serviços com múltiplas paradas.
+- [x] Separação entre status operacional e necessidade de atenção.
+
+### Próximas etapas
+
+- [ ] Implementar o cadastro de serviços.
+- [ ] Implementar a consulta e atualização dos serviços.
+- [ ] Integrar persistência com PostgreSQL e Prisma.
+- [ ] Desenvolver os controles de execução operacional.
+- [ ] Validar as funcionalidades da primeira versão.
+- [ ] Evoluir o produto de forma incremental.
 
 ## 🛠️ Tecnologias
 
-As tecnologias serão definidas durante a preparação
-técnica do projeto, considerando os requisitos,
-a simplicidade e a sustentabilidade da solução.
+Stack tecnológica definida para o projeto:
+
+| Tecnologia | Finalidade |
+|---|---|
+| Next.js | Framework da aplicação |
+| React | Construção da interface |
+| TypeScript | Tipagem e segurança do código |
+| Tailwind CSS | Estilização da interface |
+| PostgreSQL | Banco de dados |
+| Prisma ORM | Acesso e modelagem dos dados |
+
+**Observação:** PostgreSQL e Prisma fazem parte da stack aprovada, mas ainda não foram integrados à aplicação.
 
 ## 📌 Status
 
-O CargoFlow está em fase inicial de planejamento
-e desenvolvimento.
+O CargoFlow já possui:
 
-Este repositório acompanhará sua evolução,
-desde a concepção até a construção da aplicação.
+- Repositório GitHub e identidade visual inicial.
+- Ambiente de desenvolvimento com Next.js, React e TypeScript.
+- Painel operacional com indicadores e serviços demonstrativos.
+- Modelo de domínio para serviços de transporte.
+- Estrutura de paradas ordenadas, contemplando operações simples e múltiplas paradas.
+- Separação entre o andamento do serviço e a necessidade de atenção.
+
+**Estado atual:** a aplicação está na fase inicial de desenvolvimento funcional. Os dados exibidos no painel ainda são demonstrativos. O cadastro, a persistência e os controles de execução dos serviços serão desenvolvidos nas próximas etapas.
+
 
 ---
 
