@@ -18,12 +18,14 @@ type StatusUpdateFormProps = {
   serviceId: string;
   currentStatus: ServiceStatus;
   availableStatuses: ServiceStatus[];
+  pendingStopsCount: number;
 };
 
 export function StatusUpdateForm({
   serviceId,
   currentStatus,
   availableStatuses,
+  pendingStopsCount,
 }: StatusUpdateFormProps) {
   const router = useRouter();
   const [selectedStatus, setSelectedStatus] = useState<ServiceStatus>(currentStatus);
@@ -79,6 +81,19 @@ export function StatusUpdateForm({
               ))}
             </select>
           </label>
+
+          {selectedStatus === "completed" && pendingStopsCount > 0 && (
+            <div
+              role="status"
+              className="basis-full rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+            >
+              <strong>Atenção:</strong>{" "}
+              {pendingStopsCount === 1
+                ? "Existe 1 parada sem registro de realização."
+                : `Existem ${pendingStopsCount} paradas sem registro de realização.`}
+              {" "}Você ainda pode concluir o serviço. As paradas pendentes não serão alteradas automaticamente.
+            </div>
+          )}
 
           {selectedStatus === "cancelled" && (
             <label className="basis-full text-xs font-semibold text-slate-600">

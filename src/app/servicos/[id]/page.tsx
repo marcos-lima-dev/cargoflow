@@ -139,6 +139,7 @@ async function ServiceDetailsContent({
                 serviceId={service.id}
                 currentStatus={service.status}
                 availableStatuses={allowedStatusTransitions[service.status]}
+                pendingStopsCount={service.stops.filter((stop) => !stop.executedAt).length}
               />
             </div>
 
