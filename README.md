@@ -163,6 +163,48 @@ Stack tecnológica definida para o projeto:
 
 **Observação:** PostgreSQL e Prisma fazem parte da stack aprovada, mas ainda não foram integrados à aplicação.
 
+## 🧪 Testes e validação
+
+O CargoFlow utiliza testes automatizados e verificações técnicas para reduzir regressões.
+
+### Testes automatizados
+
+Utilizamos **Vitest** para testar regras de negócio independentes da interface.
+
+Atualmente, os 12 testes contemplam:
+
+- Validação dos tipos de ocorrência.
+- Normalização e validação das descrições.
+- Identificação de serviços com ocorrências pendentes.
+- Cenários com ocorrências resolvidas e pendentes.
+
+Executar os testes uma única vez:
+
+    npm test
+
+Executar em modo de observação:
+
+    npm run test:watch
+
+### Verificações técnicas
+
+| Comando | Finalidade |
+|---|---|
+| `npm run lint` | Identificar problemas de qualidade do código. |
+| `npm run build` | Verificar a compilação para produção. |
+| `npx prisma validate` | Validar o schema do Prisma. |
+| `npx prisma migrate status` | Verificar o estado das migrações. |
+
+A verificação das migrações depende de uma conexão disponível com o PostgreSQL.
+
+### Processo de validação
+
+As alterações relevantes devem passar pelas verificações aplicáveis antes de serem registradas no Git.
+
+O processo inclui executar os testes, verificar o código, validar a compilação e conferir as alterações preparadas para o commit.
+
+**Cobertura atual:** os testes automatizados concentram-se nas regras de domínio das ocorrências. Testes de interface, navegação e integração automatizada com o banco de dados ainda não foram implementados.
+
 ## 📌 Status
 
 O CargoFlow já possui:
