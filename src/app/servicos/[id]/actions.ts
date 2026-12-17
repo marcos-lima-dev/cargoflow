@@ -17,12 +17,31 @@ const validStatuses = new Set<string>([
 export async function updateServiceStatus(
   serviceId: string,
   nextStatus: string,
+  cancellationReason?: string,
 ): Promise<{ success: boolean; message: string }> {
   if (!serviceId?.trim() || !validStatuses.has(nextStatus)) {
     return {
       success: false,
       message: "Dados inválidos para atualização do serviço.",
     };
+  }
+
+  const normalizedReason = cancellationReason?.trim() ?? "";
+
+  if (nextStatus === "cancelled") {
+    if (!normalizedReason) {
+      return {
+        success: false,
+        message: "Informe o motivo do cancelamento.",
+      };
+    }
+
+    if (normalizedReason.length > 500) {
+      return {
+        success: false,
+        message: "O motivo do cancelamento deve ter no máximo 500 caracteres.",
+      };
+    }
   }
 
   try {
@@ -54,6 +73,9 @@ export async function updateServiceStatus(
       },
       data: {
         status: nextStatus as ServiceStatus,
+        ...(nextStatus === "cancelled"
+          ? { cancellationReason: normalizedReason }
+          : {}),
       },
     });
 
@@ -72,7 +94,9 @@ export async function updateServiceStatus(
       success: true,
       message: "Status do serviço atualizado com sucesso.",
     };
-  } catch {
+  } catch (error) {
+    console.error("[CargoFlow] Erro ao atualizar status:", error);
+
     return {
       success: false,
       message: "Não foi possível atualizar o status. Tente novamente.",

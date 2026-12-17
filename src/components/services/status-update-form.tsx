@@ -27,6 +27,7 @@ export function StatusUpdateForm({
 }: StatusUpdateFormProps) {
   const router = useRouter();
   const [selectedStatus, setSelectedStatus] = useState<ServiceStatus>(currentStatus);
+  const [cancellationReason, setCancellationReason] = useState("");
   const [feedback, setFeedback] = useState<{
     success: boolean;
     message: string;
@@ -38,7 +39,11 @@ export function StatusUpdateForm({
     setFeedback(null);
 
     startTransition(async () => {
-      const result = await updateServiceStatus(serviceId, selectedStatus);
+      const result = await updateServiceStatus(
+        serviceId,
+        selectedStatus,
+        cancellationReason,
+      );
       setFeedback(result);
 
       if (result.success) {
@@ -74,6 +79,28 @@ export function StatusUpdateForm({
               ))}
             </select>
           </label>
+
+          {selectedStatus === "cancelled" && (
+            <label className="basis-full text-xs font-semibold text-slate-600">
+              Motivo do cancelamento *
+              <textarea
+                value={cancellationReason}
+                onChange={(event) => {
+                  setCancellationReason(event.target.value);
+                  setFeedback(null);
+                }}
+                required
+                maxLength={500}
+                rows={3}
+                disabled={isPending}
+                placeholder="Descreva por que este serviço está sendo cancelado..."
+                className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-800 outline-none transition focus:border-[#e47b26] focus:ring-2 focus:ring-[#e47b26]/20 disabled:cursor-not-allowed disabled:bg-slate-100"
+              />
+              <span className="mt-1 block text-right font-normal text-slate-400">
+                {cancellationReason.length}/500 caracteres
+              </span>
+            </label>
+          )}
 
           <button
             type="submit"

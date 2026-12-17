@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { AppShell } from "@/components/app-shell";
 import { prisma } from "@/lib/prisma";
 import type { ServiceStatus } from "@/domain/services";
@@ -48,6 +49,8 @@ async function ServiceDetailsContent({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await connection();
+
   const { id } = await params;
 
   const service = await prisma.service.findUnique({
@@ -133,6 +136,17 @@ async function ServiceDetailsContent({
                 availableStatuses={allowedStatusTransitions[service.status]}
               />
             </div>
+
+            {service.cancellationReason && (
+              <div className="mt-5 rounded-lg border border-rose-200 bg-rose-50 p-4">
+                <p className="text-sm font-bold text-rose-800">
+                  Motivo do cancelamento
+                </p>
+                <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-rose-700">
+                  {service.cancellationReason}
+                </p>
+              </div>
+            )}
 
             {service.needsAttention && (
               <div className="mt-5 rounded-lg border border-rose-200 bg-rose-50 p-4">
