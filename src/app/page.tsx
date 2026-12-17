@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { AppShell } from "@/components/app-shell";
 import { prisma } from "@/lib/prisma";
 import type { ServiceStatus } from "@/domain/services";
@@ -32,6 +33,8 @@ function StatusBadge({ status }: { status: ServiceStatus }) {
 }
 
 async function Dashboard() {
+  await connection();
+
   const services = await prisma.service.findMany({
     orderBy: { createdAt: "desc" },
     include: {

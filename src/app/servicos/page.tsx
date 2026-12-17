@@ -299,12 +299,26 @@ async function ServicesContent({
                           <td className="px-5 py-4">
                             <div className="flex flex-col items-start gap-2">
                               <StatusBadge status={service.status} />
+
+                              {service.status === "cancelled" &&
+                                service.cancellationReason && (
+                                  <p
+                                    className="line-clamp-2 max-w-64 text-xs leading-5 text-slate-500"
+                                    title={service.cancellationReason}
+                                  >
+                                    <span className="font-semibold text-slate-700">
+                                      Motivo:
+                                    </span>{" "}
+                                    {service.cancellationReason}
+                                  </p>
+                                )}
+
                               {service.needsAttention && (
                                 <span
-                                  className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700"
+                                  className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700"
                                   title={service.attentionReason ?? undefined}
                                 >
-                                  <span className="size-1.5 rounded-full bg-rose-500" />
+                                  <span className="size-1.5 rounded-full bg-amber-500" />
                                   Atenção
                                 </span>
                               )}
