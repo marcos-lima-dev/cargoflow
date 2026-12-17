@@ -13,7 +13,7 @@ da situação operacional de uma transportadora.
 
 <br>
 
-![Status](https://img.shields.io/badge/status-em%20desenvolvimento-orange?style=for-the-badge)
+![Status](https://img.shields.io/badge/status-mvp%20em%20fechamento-orange?style=for-the-badge)
 ![Projeto](https://img.shields.io/badge/projeto-estudo%20e%20desenvolvimento-blue?style=for-the-badge)
 
 </div>
@@ -129,24 +129,25 @@ Alguns princípios orientarão o desenvolvimento:
 
 ### Etapas concluídas
 
-- [x] Definição da missão e dos objetivos do CargoFlow.
-- [x] Criação do repositório e identidade inicial do projeto.
-- [x] Definição do escopo funcional inicial.
-- [x] Escolha da stack tecnológica.
-- [x] Preparação inicial do ambiente de desenvolvimento.
-- [x] Construção do painel operacional inicial.
-- [x] Criação do modelo de domínio dos serviços.
-- [x] Estruturação de serviços com múltiplas paradas.
-- [x] Separação entre status operacional e necessidade de atenção.
+- [x] Definição da missão, dos objetivos e do escopo inicial.
+- [x] Criação do repositório e identidade visual do projeto.
+- [x] Definição da stack e preparação do ambiente.
+- [x] Construção do painel operacional integrado aos dados.
+- [x] Modelagem dos serviços e das múltiplas paradas.
+- [x] Cadastro e persistência de serviços com PostgreSQL e Prisma.
+- [x] Listagem, filtros e detalhes individuais dos serviços.
+- [x] Atualização de status e cancelamento com registro de motivo.
+- [x] Registro e resolução de ocorrências vinculadas aos serviços.
+- [x] Indicadores de atenção derivados das ocorrências pendentes.
+- [x] Registro da execução individual das paradas.
+- [x] Alerta sobre paradas pendentes durante a conclusão do serviço.
+- [x] Testes automatizados das regras de domínio implementadas.
 
-### Próximas etapas
+### Fechamento do MVP
 
-- [ ] Implementar o cadastro de serviços.
-- [ ] Implementar a consulta e atualização dos serviços.
-- [ ] Integrar persistência com PostgreSQL e Prisma.
-- [ ] Desenvolver os controles de execução operacional.
-- [ ] Validar as funcionalidades da primeira versão.
-- [ ] Evoluir o produto de forma incremental.
+- [ ] Revisar a coerência do fluxo operacional completo.
+- [ ] Conferir e concluir as instruções de configuração e execução.
+- [ ] Preparar a aplicação para implantação em ambiente de produção.
 
 ## 🛠️ Tecnologias
 
@@ -161,7 +162,7 @@ Stack tecnológica definida para o projeto:
 | PostgreSQL | Banco de dados |
 | Prisma ORM | Acesso e modelagem dos dados |
 
-**Observação:** PostgreSQL e Prisma fazem parte da stack aprovada, mas ainda não foram integrados à aplicação.
+**Observação:** PostgreSQL e Prisma já estão integrados à aplicação e são utilizados na persistência dos dados.
 
 ## 🧪 Testes e validação
 
@@ -209,15 +210,18 @@ O processo inclui executar os testes, verificar o código, validar a compilaçã
 
 O CargoFlow já possui:
 
-- Repositório GitHub e identidade visual inicial.
-- Ambiente de desenvolvimento com Next.js, React e TypeScript.
-- Painel operacional com indicadores e serviços demonstrativos.
-- Modelo de domínio para serviços de transporte.
-- Estrutura de paradas ordenadas, contemplando operações simples e múltiplas paradas.
-- Separação entre o andamento do serviço e a necessidade de atenção.
+- Painel operacional integrado aos dados persistidos.
+- Cadastro e consulta de serviços de transporte.
+- Listagem com filtros e detalhes individuais.
+- Atualização do ciclo de status e cancelamento com motivo.
+- Persistência de dados com PostgreSQL e Prisma.
+- Serviços organizados em múltiplas paradas.
+- Registro e histórico de ocorrências operacionais.
+- Identificação automática de serviços com ocorrências pendentes.
+- Registro de execução das paradas.
+- Aviso sobre paradas ainda não executadas antes da conclusão.
 
-**Estado atual:** a aplicação está na fase inicial de desenvolvimento funcional. Os dados exibidos no painel ainda são demonstrativos. O cadastro, a persistência e os controles de execução dos serviços serão desenvolvidos nas próximas etapas.
-
+**Estado atual:** MVP funcional em fase de fechamento. O registro de ocorrências está disponível nos detalhes de cada serviço. Uma tela geral de ocorrências e os módulos Clientes e Frota permanecem como evoluções futuras, fora do escopo funcional atual do MVP.
 
 ---
 
