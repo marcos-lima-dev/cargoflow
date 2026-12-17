@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import type { ServiceStatus } from "@/domain/services";
 import { allowedStatusTransitions } from "@/domain/service-status";
 import { StatusUpdateForm } from "@/components/services/status-update-form";
+import { OccurrenceManager } from "@/components/services/occurrence-manager";
 
 const statusLabels: Record<ServiceStatus, string> = {
   requested: "Solicitado",
@@ -58,6 +59,9 @@ async function ServiceDetailsContent({
     include: {
       stops: {
         orderBy: { sequence: "asc" },
+      },
+      occurrences: {
+        orderBy: { createdAt: "desc" },
       },
     },
   });
@@ -148,17 +152,6 @@ async function ServiceDetailsContent({
               </div>
             )}
 
-            {service.needsAttention && (
-              <div className="mt-5 rounded-lg border border-rose-200 bg-rose-50 p-4">
-                <p className="text-sm font-bold text-rose-800">
-                  Este serviço precisa de atenção
-                </p>
-                <p className="mt-1 text-sm leading-6 text-rose-700">
-                  {service.attentionReason || "Nenhum motivo informado."}
-                </p>
-              </div>
-            )}
-
             <div className="mt-6 grid gap-5 border-t border-slate-100 pt-5 sm:grid-cols-2">
               <div>
                 <span className="text-xs font-semibold text-slate-500">
@@ -189,6 +182,15 @@ async function ServiceDetailsContent({
               </div>
             )}
           </section>
+
+          <OccurrenceManager
+            serviceId={service.id}
+            occurrences={service.occurrences.map((occurrence) => ({
+              ...occurrence,
+              createdAt: occurrence.createdAt.toISOString(),
+              resolvedAt: occurrence.resolvedAt?.toISOString() ?? null,
+            }))}
+          />
 
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">

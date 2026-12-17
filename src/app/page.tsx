@@ -41,6 +41,10 @@ async function Dashboard() {
       stops: {
         orderBy: { sequence: "asc" },
       },
+      occurrences: {
+        where: { status: "pending" },
+        select: { description: true },
+      },
     },
   });
 
@@ -52,7 +56,7 @@ async function Dashboard() {
     (service) => service.status === "completed",
   ).length;
   const attentionServices = services.filter(
-    (service) => service.needsAttention,
+    (service) => service.occurrences.length > 0,
   );
 
   const metrics = [
@@ -292,10 +296,12 @@ async function Dashboard() {
                           <td className="px-5 py-4">
                             <div className="flex flex-col items-start gap-2">
                               <StatusBadge status={service.status} />
-                              {service.needsAttention && (
+                              {service.occurrences.length > 0 && (
                                 <span
                                   className="inline-flex items-center gap-1 text-xs font-semibold text-rose-700"
-                                  title={service.attentionReason ?? undefined}
+                                  title={service.occurrences
+                                    .map((occurrence) => occurrence.description)
+                                    .join(" | ")}
                                 >
                                   <span className="size-1.5 rounded-full bg-rose-500" />
                                   Atenção

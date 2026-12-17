@@ -71,12 +71,18 @@ async function ServicesContent({
           }
         : {}),
       ...(status ? { status } : {}),
-      ...(attention ? { needsAttention: true } : {}),
+      ...(attention
+        ? { occurrences: { some: { status: "pending" } } }
+        : {}),
     },
     orderBy: { createdAt: "desc" },
     include: {
       stops: {
         orderBy: { sequence: "asc" },
+      },
+      occurrences: {
+        where: { status: "pending" },
+        select: { description: true },
       },
     },
   });
@@ -313,10 +319,12 @@ async function ServicesContent({
                                   </p>
                                 )}
 
-                              {service.needsAttention && (
+                              {service.occurrences.length > 0 && (
                                 <span
                                   className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700"
-                                  title={service.attentionReason ?? undefined}
+                                  title={service.occurrences
+                                    .map((occurrence) => occurrence.description)
+                                    .join(" | ")}
                                 >
                                   <span className="size-1.5 rounded-full bg-amber-500" />
                                   Atenção

@@ -4,6 +4,11 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { ServiceStatus } from "@/domain/services";
 import { allowedStatusTransitions } from "@/domain/service-status";
+import {
+  isOccurrenceType,
+  isValidOccurrenceDescription,
+  normalizeOccurrenceDescription,
+} from "@/domain/occurrences";
 
 const validStatuses = new Set<string>([
   "requested",
@@ -100,6 +105,120 @@ export async function updateServiceStatus(
     return {
       success: false,
       message: "Não foi possível atualizar o status. Tente novamente.",
+    };
+  }
+}
+
+
+export async function createServiceOccurrence(
+  serviceId: string,
+  type: string,
+  description: string,
+): Promise<{ success: boolean; message: string }> {
+  const normalizedDescription = normalizeOccurrenceDescription(description);
+
+  if (
+    !serviceId?.trim() ||
+    !isOccurrenceType(type) ||
+    !normalizedDescription
+  ) {
+    return {
+      success: false,
+      message: "Informe o tipo e a descrição da ocorrência.",
+    };
+  }
+
+  if (!isValidOccurrenceDescription(normalizedDescription)) {
+    return {
+      success: false,
+      message: "A descrição deve ter no máximo 1.000 caracteres.",
+    };
+  }
+
+  try {
+    const service = await prisma.service.findUnique({
+      where: { id: serviceId },
+      select: { id: true },
+    });
+
+    if (!service) {
+      return {
+        success: false,
+        message: "Serviço não encontrado.",
+      };
+    }
+
+    await prisma.serviceOccurrence.create({
+      data: {
+        serviceId,
+        type,
+        description: normalizedDescription,
+      },
+    });
+
+    revalidatePath("/");
+    revalidatePath("/servicos");
+    revalidatePath(`/servicos/${serviceId}`);
+
+    return {
+      success: true,
+      message: "Ocorrência registrada com sucesso.",
+    };
+  } catch (error) {
+    console.error("[CargoFlow] Erro ao registrar ocorrência:", error);
+
+    return {
+      success: false,
+      message: "Não foi possível registrar a ocorrência.",
+    };
+  }
+}
+
+export async function resolveServiceOccurrence(
+  serviceId: string,
+  occurrenceId: string,
+): Promise<{ success: boolean; message: string }> {
+  if (!serviceId?.trim() || !occurrenceId?.trim()) {
+    return {
+      success: false,
+      message: "Dados inválidos para resolver a ocorrência.",
+    };
+  }
+
+  try {
+    const result = await prisma.serviceOccurrence.updateMany({
+      where: {
+        id: occurrenceId,
+        serviceId,
+        status: "pending",
+      },
+      data: {
+        status: "resolved",
+        resolvedAt: new Date(),
+      },
+    });
+
+    if (result.count === 0) {
+      return {
+        success: false,
+        message: "Ocorrência não encontrada ou já resolvida.",
+      };
+    }
+
+    revalidatePath("/");
+    revalidatePath("/servicos");
+    revalidatePath(`/servicos/${serviceId}`);
+
+    return {
+      success: true,
+      message: "Ocorrência resolvida com sucesso.",
+    };
+  } catch (error) {
+    console.error("[CargoFlow] Erro ao resolver ocorrência:", error);
+
+    return {
+      success: false,
+      message: "Não foi possível resolver a ocorrência.",
     };
   }
 }
