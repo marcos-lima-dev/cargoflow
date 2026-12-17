@@ -110,6 +110,61 @@ export async function updateServiceStatus(
 }
 
 
+export async function markServiceStopAsExecuted(
+  serviceId: string,
+  stopId: string,
+): Promise<{ success: boolean; message: string }> {
+  if (!serviceId?.trim() || !stopId?.trim()) {
+    return {
+      success: false,
+      message: "Dados inválidos para registrar a realização da parada.",
+    };
+  }
+
+  try {
+    const result = await prisma.serviceStop.updateMany({
+      where: {
+        id: stopId,
+        serviceId,
+        executedAt: null,
+        service: {
+          is: {
+            status: {
+              notIn: ["completed", "cancelled"],
+            },
+          },
+        },
+      },
+      data: {
+        executedAt: new Date(),
+      },
+    });
+
+    if (result.count === 0) {
+      return {
+        success: false,
+        message: "Parada não encontrada, já realizada ou serviço em status final.",
+      };
+    }
+
+    revalidatePath("/");
+    revalidatePath("/servicos");
+    revalidatePath(`/servicos/${serviceId}`);
+
+    return {
+      success: true,
+      message: "Realização da parada registrada com sucesso.",
+    };
+  } catch (error) {
+    console.error("[CargoFlow] Erro ao registrar realização da parada:", error);
+
+    return {
+      success: false,
+      message: "Não foi possível registrar a realização da parada.",
+    };
+  }
+}
+
 export async function createServiceOccurrence(
   serviceId: string,
   type: string,

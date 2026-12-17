@@ -8,6 +8,7 @@ import type { ServiceStatus } from "@/domain/services";
 import { allowedStatusTransitions } from "@/domain/service-status";
 import { StatusUpdateForm } from "@/components/services/status-update-form";
 import { OccurrenceManager } from "@/components/services/occurrence-manager";
+import { StopExecutionButton } from "@/components/services/stop-execution-button";
 
 const statusLabels: Record<ServiceStatus, string> = {
   requested: "Solicitado",
@@ -262,6 +263,15 @@ async function ServiceDetailsContent({
                         </div>
                       )}
                     </div>
+
+                    {!stop.executedAt &&
+                      service.status !== "completed" &&
+                      service.status !== "cancelled" && (
+                        <StopExecutionButton
+                          serviceId={service.id}
+                          stopId={stop.id}
+                        />
+                      )}
 
                     {stop.notes && (
                       <div className="mt-4 border-t border-slate-200 pt-3">
