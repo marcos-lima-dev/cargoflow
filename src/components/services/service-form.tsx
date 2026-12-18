@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { SortableStopCard } from "@/components/services/sortable-stop-card";
 import { createService } from "@/app/servicos/novo/actions";
 
 type StopType = "pickup" | "delivery" | "other";
@@ -47,6 +50,7 @@ export function ServiceForm() {
   const [feedback, setFeedback] = useState("");
   const [feedbackType, setFeedbackType] = useState<"success" | "error" | "">("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }));
 
   function clearFeedback() {
     setFeedback("");
@@ -86,6 +90,21 @@ export function ServiceForm() {
   function removeStop(key: string) {
     setStops((current) => current.filter((stop) => stop.key !== key));
     setFeedback("");
+  }
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+
+    setStops((current) => {
+      const oldIndex = current.findIndex((stop) => stop.key === String(active.id));
+      const newIndex = current.findIndex((stop) => stop.key === String(over.id));
+
+      if (oldIndex <= 0 || newIndex <= 0 || oldIndex >= current.length - 1 || newIndex >= current.length - 1) return current;
+
+      return arrayMove(current, oldIndex, newIndex);
+    });
+    clearFeedback();
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -197,12 +216,11 @@ export function ServiceForm() {
           <span className="text-2xl font-extrabold text-[#e8edf3]">02</span>
         </div>
 
-        <div className="grid gap-4">
-          {stops.map((stop, index) => (
-            <article
-              className="rounded-xl border border-[#e9edf2] bg-[#fcfdff] p-4 sm:p-5"
-              key={stop.key}
-            >
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext items={stops.map((stop) => stop.key)} strategy={verticalListSortingStrategy}>
+            <div className="grid gap-4">
+              {stops.map((stop, index) => (
+                <SortableStopCard key={stop.key} id={stop.key} disabled={index === 0 || index === stops.length - 1}>
               <div className="mb-5 flex items-center gap-3">
                 <div className="grid size-[30px] shrink-0 place-items-center rounded-lg bg-[#fff1e4] text-xs font-extrabold text-[#d87b2e]">
                   {index + 1}
@@ -227,7 +245,7 @@ export function ServiceForm() {
 
                 {index > 0 && index < stops.length - 1 && (
                   <button
-                    className="ml-auto rounded-md border-0 bg-[#fff0ed] px-3 py-2 text-[10px] font-bold text-[#c65f50] transition hover:bg-[#ffe3de]"
+                    className="ml-auto mr-10 rounded-md border-0 bg-[#fff0ed] px-3 py-2 text-[10px] font-bold text-[#c65f50] transition hover:bg-[#ffe3de]"
                     type="button"
                     onClick={() => removeStop(stop.key)}
                   >
@@ -294,9 +312,11 @@ export function ServiceForm() {
                   />
                 </div>
               </div>
-            </article>
-          ))}
-        </div>
+                </SortableStopCard>
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
 
         <button
           className="mt-4 inline-flex items-center gap-2 rounded-lg border border-dashed border-[#e9b17e] bg-[#fffaf5] px-3 py-2.5 text-[11px] font-bold text-[#c87835] transition hover:bg-[#fff1e4]"
