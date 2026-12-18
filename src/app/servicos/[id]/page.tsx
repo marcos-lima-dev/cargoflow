@@ -8,7 +8,7 @@ import type { ServiceStatus } from "@/domain/services";
 import { allowedStatusTransitions } from "@/domain/service-status";
 import { StatusUpdateForm } from "@/components/services/status-update-form";
 import { OccurrenceManager } from "@/components/services/occurrence-manager";
-import { StopExecutionButton } from "@/components/services/stop-execution-button";
+import { ServiceRoute } from "@/components/services/service-route";
 
 const statusLabels: Record<ServiceStatus, string> = {
   requested: "Solicitado",
@@ -28,11 +28,6 @@ const statusStyles: Record<ServiceStatus, string> = {
   cancelled: "bg-rose-100 text-rose-800",
 };
 
-const stopLabels = {
-  pickup: "Coleta",
-  delivery: "Entrega",
-  other: "Parada intermediária",
-};
 
 function formatDate(date: Date, includeTime = true) {
   return new Intl.DateTimeFormat("pt-BR", {
@@ -194,101 +189,20 @@ async function ServiceDetailsContent({
             }))}
           />
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-[#14263f]">
-                  Percurso do serviço
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Paradas organizadas na sequência cadastrada.
-                </p>
-              </div>
-              <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
-                {service.stops.length}{" "}
-                {service.stops.length === 1 ? "parada" : "paradas"}
-              </span>
-            </div>
-
-            <div className="mt-6 space-y-0">
-              {service.stops.map((stop, index) => (
-                <div key={stop.id} className="relative flex gap-4 pb-8 last:pb-0">
-                  {index !== service.stops.length - 1 && (
-                    <div className="absolute left-[15px] top-9 h-full w-px bg-slate-200" />
-                  )}
-
-                  <div className="relative z-10 flex size-8 shrink-0 items-center justify-center rounded-full border-2 border-[#e47b26] bg-white text-xs font-bold text-[#d96f20]">
-                    {stop.sequence}
-                  </div>
-
-                  <div className="min-w-0 flex-1 rounded-lg border border-slate-100 bg-slate-50 p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-bold uppercase tracking-wide text-[#d96f20]">
-                        {stopLabels[stop.type]}
-                      </span>
-                      {stop.executedAt ? (
-                        <span className="text-xs font-semibold text-emerald-700">
-                          Realizada
-                        </span>
-                      ) : (
-                        <span className="text-xs text-slate-500">
-                          Horário previsto
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="mt-2 font-semibold text-slate-800">
-                      {stop.description}
-                    </h3>
-                    <p className="mt-1 text-sm leading-6 text-slate-600">
-                      {stop.address}
-                    </p>
-
-                    <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-                      <div>
-                        <span className="text-xs font-semibold text-slate-500">
-                          PREVISTO
-                        </span>
-                        <p className="mt-1 text-slate-700">
-                          {formatDate(stop.scheduledAt)}
-                        </p>
-                      </div>
-                      {stop.executedAt && (
-                        <div>
-                          <span className="text-xs font-semibold text-slate-500">
-                            REALIZADO EM
-                          </span>
-                          <p className="mt-1 text-slate-700">
-                            {formatDate(stop.executedAt)}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-
-                    {!stop.executedAt &&
-                      service.status !== "completed" &&
-                      service.status !== "cancelled" && (
-                        <StopExecutionButton
-                          serviceId={service.id}
-                          stopId={stop.id}
-                        />
-                      )}
-
-                    {stop.notes && (
-                      <div className="mt-4 border-t border-slate-200 pt-3">
-                        <span className="text-xs font-semibold text-slate-500">
-                          OBSERVAÇÕES
-                        </span>
-                        <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-600">
-                          {stop.notes}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+          <ServiceRoute
+            stops={service.stops.map((stop) => ({
+              id: stop.id,
+              sequence: stop.sequence,
+              type: stop.type,
+              description: stop.description,
+              address: stop.address,
+              scheduledAt: stop.scheduledAt.toISOString(),
+              executedAt: stop.executedAt?.toISOString() ?? null,
+              notes: stop.notes,
+            }))}
+            serviceId={service.id}
+            serviceStatus={service.status}
+          />
         </div>
       </main>
     </AppShell>
