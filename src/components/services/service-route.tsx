@@ -28,7 +28,7 @@ const stopLabels: Record<StopType, string> = {
 
 function formatDate(value: string) {
   return new Intl.DateTimeFormat("pt-BR", {
-    timeZone: "UTC",
+    timeZone: "America/Sao_Paulo",
     day: "2-digit",
     month: "long",
     year: "numeric",
